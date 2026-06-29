@@ -128,6 +128,9 @@ class SalesConsole extends Component {
             url: `${REACT_APP_BACKEND_URL}/masters/inventory.xlsx`,
             method: 'GET',
             responseType: 'blob',
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -152,6 +155,9 @@ class SalesConsole extends Component {
             url: `${link}`,
             method: 'GET',
             responseType: 'blob', // important
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -451,7 +457,9 @@ class SalesConsole extends Component {
           const url = `${REACT_APP_SALES_URL}/${val.status === 1 ? 'masters' : 'exports'}/${path}`;
           const res = await axios.get(url, {
             responseType: "blob",
-            // headers: { Authorization: 'Bearer ' + token }
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
           });
     
           // dapat filename jika server set header
@@ -494,6 +502,9 @@ class SalesConsole extends Component {
             responseType: "blob",
             timeout: 300000, // 5 menit timeout
             cancelToken: cancelTokenSource.token,
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            },
             
             // Progress untuk user experience
             onDownloadProgress: (progressEvent) => {

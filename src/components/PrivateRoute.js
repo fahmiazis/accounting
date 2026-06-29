@@ -1,7 +1,6 @@
 import React, { Component } from 'react'
 import { Route, Redirect } from 'react-router-dom'
 import {connect} from "react-redux"
-import dashboard from '../redux/actions/dashboard'
 import auth from '../redux/actions/auth'
 import moment from 'moment'
 const events = [
@@ -17,6 +16,14 @@ const events = [
 let timer
 
 class PrivateRoute extends Component {
+
+  state = {
+    timer: undefined
+  }
+
+  logoutUser = () => {
+    this.props.logout()
+  } 
 
   handleLogoutTimer = () => {
     timer = setTimeout(() => {
@@ -51,7 +58,9 @@ class PrivateRoute extends Component {
   }
 
   render () {
-    const {alertM, isError} = this.props.dashboard
+    const level = localStorage.getItem('level')
+    const { listRoute } = this.props.auth
+    const { detailUser } = this.props.user
     return (
       <Route render={
         (props) => {
@@ -61,8 +70,21 @@ class PrivateRoute extends Component {
             }
             return child
           })
+          const dataRoute = listRoute 
+              && listRoute.length > 0 
+              && listRoute.find(item => (`/${item.route}` === childWithProps[0].props.location.pathname))
           if (localStorage.getItem('token')) {
-            return childWithProps
+            if (parseInt(level) === 1) {
+              return childWithProps
+            } else if (dataRoute) {
+              if (dataRoute.level.find(x => x === parseInt(level))) {
+                return childWithProps
+              } else {
+                return <Redirect to={{ pathname: '/access-denied' }} />
+              }
+            } else {
+              return childWithProps
+            }
           } else {
             return <Redirect to={{ pathname: '/login' }} />
           }
@@ -75,16 +97,12 @@ class PrivateRoute extends Component {
 
 const mapStateToProps = state => ({
   auth: state.auth,
-  dashboard: state.dashboard
+  user: state.user
 })
 
 const mapDispatchToProps = {
   logout: auth.logout,
   setToken: auth.setToken,
-  getDashboard: dashboard.getDashboard,
-  getDashboardPic: dashboard.getDashboardPic,
-  resetError: dashboard.resetError
-
 }
 
 export default connect(mapStateToProps, mapDispatchToProps)(PrivateRoute)

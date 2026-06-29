@@ -115,6 +115,9 @@ class MasterPic extends Component {
             url: `${REACT_APP_BACKEND_URL}/masters/pic.xlsx`,
             method: 'GET',
             responseType: 'blob',
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -139,6 +142,9 @@ class MasterPic extends Component {
             url: `${link}`,
             method: 'GET',
             responseType: 'blob', // important
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -513,148 +519,6 @@ class MasterPic extends Component {
                         </div>
                     </div>
                 </div>
-                {/* <Sidebar {...sidebarProps}>
-                    <MaterialTitlePanel title={contentHeader}>
-                        <div className="background-logo">
-                            <Alert color="danger" className="alertWrong" isOpen={alert}>
-                                <div>{alertMsg}</div>
-                                <div>{alertM}</div>
-                                {alertUpload !== undefined && alertUpload.map(item => {
-                                    return (
-                                        <div>{item}</div>
-                                    )
-                                })}
-                            </Alert>
-                            <Alert color="danger" className="alertWrong" isOpen={upload}>
-                                <div>{errMsg}</div>
-                            </Alert>
-                            <div className="bodyDashboard">
-                                <div className="headMaster">
-                                    <div className="titleDashboard col-md-12">Master PIC</div>
-                                </div>
-                                <div className="secHeadDashboard">
-                                    <div>
-                                        <text>Show: </text>
-                                        <ButtonDropdown className="drop" isOpen={dropOpen} toggle={this.dropDown}>
-                                        <DropdownToggle caret color="light">
-                                            {this.state.limit}
-                                        </DropdownToggle>
-                                        <DropdownMenu>
-                                        <DropdownItem className="item" onClick={() => this.getDataPic({limit: 10, search: ''})}>10</DropdownItem>
-                                            <DropdownItem className="item" onClick={() => this.getDataPic({limit: 20, search: ''})}>20</DropdownItem>
-                                            <DropdownItem className="item" onClick={() => this.getDataPic({limit: 50, search: ''})}>50</DropdownItem>
-                                        </DropdownMenu>
-                                        </ButtonDropdown>
-                                        <text className="textEntries">entries</text>
-                                    </div>
-                                </div>
-                                <div className="secEmail mt-4">
-                                    <div className="rowCenter">
-                                        <Button onClick={this.openModalAdd} color="primary" size="lg">Add</Button>
-                                        <Button className='ml-1' disabled={listPic.length === 0 ? true : false} onClick={this.openModalDelete} color="danger" size="lg">Delete</Button>
-                                        <Button className='ml-1' onClick={this.openModalUpload} color="warning" size="lg">Upload</Button>
-                                        <Button className='ml-1' onClick={this.ExportMaster} color="success" size="lg">Download</Button>
-                                    </div>
-                                    <div className="searchEmail">
-                                        <text>Search: </text>
-                                        <Input 
-                                        className="search"
-                                        onChange={this.onSearch}
-                                        value={this.state.search}
-                                        onKeyPress={this.onSearch}
-                                        >
-                                            <FaSearch size={20} />
-                                        </Input>
-                                    </div>
-                                </div>
-                                {isGet === false ? (
-                                    <div className="tableDashboard">
-                                    <Table bordered responsive hover className="tab">
-                                        <thead>
-                                            <tr>
-                                                <th>No</th>
-                                                <th>PIC</th>
-                                                <th>SPV</th>
-                                                <th>Divisi</th>
-                                                <th>Kode Depo</th>
-                                                <th>Nama Depo</th>
-                                                <th>Status</th>
-                                            </tr>
-                                        </thead>
-                                    </Table>
-                                        <div className="spin">
-                                            <Spinner type="grow" color="primary"/>
-                                            <Spinner type="grow" className="mr-3 ml-3" color="success"/>
-                                            <Spinner type="grow" color="warning"/>
-                                            <Spinner type="grow" className="mr-3 ml-3" color="danger"/>
-                                            <Spinner type="grow" color="info"/>
-                                        </div>
-                                    </div>
-                                ) : (
-                                <div className="tableDashboard">
-                                    <Table bordered responsive hover className="tab">
-                                        <thead>
-                                            <tr>
-                                                <th>
-                                                    <input  
-                                                    className='mr-2'
-                                                    type='checkbox'
-                                                    checked={listPic.length === 0 ? false : listPic.length === dataPic.length ? true : false}
-                                                    onChange={() => listPic.length === dataPic.length ? this.chekRej('all') : this.chekApp('all')}
-                                                    />
-                                                </th>
-                                                <th>No</th>
-                                                <th>PIC</th>
-                                                <th>SPV</th>
-                                                <th>Divisi</th>
-                                                <th>Kode Depo</th>
-                                                <th>Nama Depo</th>
-                                                <th>Status</th>
-                                                <th>Opsi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                        {dataPic.length !== 0 && dataPic.map(item => {
-                                                return (
-                                                <tr>
-                                                     <td>
-                                                        <input 
-                                                        type='checkbox'
-                                                        checked={listPic.find(element => element === item.id) !== undefined ? true : false}
-                                                        onChange={listPic.find(element => element === item.id) === undefined ? () => this.chekApp(item.id) : () => this.chekRej(item.id)}
-                                                        />
-                                                    </td>
-                                                    <td scope="row">{(dataPic.indexOf(item) + (((page.currentPage - 1) * page.limitPerPage) + 1))}</td>
-                                                    <td>{item.pic}</td>
-                                                    <td>{item.spv}</td>
-                                                    <td>{item.divisi}</td>
-                                                    <td>{item.kode_depo}</td>
-                                                    <td>{item.nama_depo}</td>
-                                                    <td>{item.status}</td>
-                                                    <td>
-                                                        <Button color='success' onClick={() => this.openModalEdit(this.setState({detail: item}))}>
-                                                            Detail
-                                                        </Button>
-                                                    </td>
-                                                </tr>
-                                                )})}
-                                        </tbody>
-                                    </Table>
-                                </div>
-                                )}
-                                <div>
-                                    <div className="infoPageEmail">
-                                        <text>Showing {page.currentPage} of {page.pages} pages</text>
-                                        <div className="pageButton">
-                                            <button className="btnPrev" color="info" disabled={page.prevLink === null ? true : false} onClick={this.prev}>Prev</button>
-                                            <button className="btnPrev" color="info" disabled={page.nextLink === null ? true : false} onClick={this.next}>Next</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </MaterialTitlePanel>
-                </Sidebar> */}
                 <Modal toggle={this.openModalAdd} isOpen={this.state.modalAdd}>
                     <ModalHeader toggle={this.openModalAdd}>Add Master PIC</ModalHeader>
                     <Formik

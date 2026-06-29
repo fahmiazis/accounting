@@ -58,6 +58,9 @@ import ReportJurnalKasbank from './pages/jurnalKasbank/ReportJurnalKasbank'
 //Jurnal kasbank
 import ReportSalesTax from './pages/salesTax/ReportSalesTax'
 
+// denie page
+import AccessDenied from './components/AccessDenied'
+
 class App extends Component {
 
     componentDidMount(){
@@ -78,6 +81,11 @@ class App extends Component {
                 <PrivateRoute path='/dashboard'>
                     <Dashboard />
                 </PrivateRoute>
+                <PrivateRoute path='/access-denied' exact>
+                    <AccessDenied />
+                </PrivateRoute>
+
+                
                 <PrivateRoute path='/dokumen'>
                     <Dokumen />
                 </PrivateRoute>

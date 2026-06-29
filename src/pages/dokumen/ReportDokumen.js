@@ -500,6 +500,9 @@ class ReportDokumen extends Component {
             url: `${REACT_APP_BACKEND_URL}/uploads/${download[2]}`,
             method: 'GET',
             responseType: 'blob', // important
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -517,6 +520,9 @@ class ReportDokumen extends Component {
             url: `${REACT_APP_BACKEND_URL}/uploads/${download[2]}`,
             method: 'GET',
             responseType: 'blob', // important
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -538,6 +544,9 @@ class ReportDokumen extends Component {
                     url: `${REACT_APP_BACKEND_URL}/uploads/${download[2]}`,
                     method: 'GET',
                     responseType: 'blob', // important
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
                 }).then((response) => {
                     const url = window.URL.createObjectURL(new Blob([response.data]));
                     const link = document.createElement('a');

@@ -296,6 +296,9 @@ class DownloadDocument extends Component {
             url: `${dataReport}`,
             method: 'GET',
             responseType: 'blob', // important
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
           }).then((response) => {
              const url = window.URL.createObjectURL(new Blob([response.data]));
              const link = document.createElement('a');
@@ -403,7 +406,10 @@ class DownloadDocument extends Component {
                 endDate: to,
                 namaFile: nama_dokumen
                 },
-                responseType: 'blob'
+                responseType: 'blob',
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
             }
             )
 

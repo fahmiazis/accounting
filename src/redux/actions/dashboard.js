@@ -58,7 +58,7 @@ export default {
     }),
     download: (data) => ({
         type: 'DOWNLOAD',
-        payload: http().get(`/uploads/${data}`)
+        payload: http(localStorage.getItem('token')).get(`/uploads/${data}`)
     }),
     report: (token, fr, to, data, tipe) => ({
         type: 'REPORT',

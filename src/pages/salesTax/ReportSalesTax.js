@@ -462,7 +462,12 @@ class ReportSalesTax extends Component {
       const fileName  = pathParts[pathParts.length - 1]
       const folder    = val.status === 1 ? 'masters' : 'exports'
       const url       = `${REACT_APP_BACKEND_URL}/${folder}/${fileName}`
-      const res = await axios.get(url, { responseType: 'blob' })
+      const res = await axios.get(url, { 
+        responseType: 'blob', 
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+          }
+        })
       const disposition = res.headers['content-disposition']
       let filename = `${val.name}.xlsx`
       if (disposition && disposition.includes('filename=')) {

@@ -127,6 +127,9 @@ class MasterDokumen extends Component {
             url: `${REACT_APP_BACKEND_URL}/masters/dokumen.xlsx`,
             method: 'GET',
             responseType: 'blob',
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -198,6 +201,9 @@ class MasterDokumen extends Component {
             url: `${link}`,
             method: 'GET',
             responseType: 'blob', // important
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
         }).then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
