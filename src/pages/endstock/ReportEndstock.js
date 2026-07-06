@@ -316,12 +316,30 @@ class ReportEndStock extends Component {
         this.setState({modalGenerate: !this.state.modalGenerate})
     }
 
-    chekApp = (val) => {
+    chekAppOld = (val) => {
         const { listInventory, stateInv } = this.state
         if (val === 'all') {
             const data = []
             for (let i = 0; i < stateInv.length; i++) {
                 data.push(stateInv[i].plant)
+            }
+            this.setState({listInventory: data})
+        } else {
+            listInventory.push(val)
+            this.setState({listInventory: listInventory})
+        }
+    }
+
+    chekApp = (val) => {
+        const { listInventory, stateInv } = this.state
+        if (val === 'all') {
+            const data = []
+            for (let i = 0; i < stateInv.length; i++) {
+                // Plant yang belum pernah upload file apapun ('Belum Upload')
+                // TIDAK ikut ke-checklist saat klik "pilih semua".
+                if (this.getStatus(stateInv[i].plant) !== 'Belum Upload') {
+                    data.push(stateInv[i].plant)
+                }
             }
             this.setState({listInventory: data})
         } else {
@@ -470,12 +488,24 @@ class ReportEndStock extends Component {
             listIds: listReport,
             date: startOfMonth.format('YYYY-MM-DD')
         }
-        await this.props.mergeEndstock(token, data)
-        this.getDataEndstock()
-        this.openModalGenerate()
-        this.setState({confirm: 'merge'})
-        this.openConfirm()
-    }
+        try {
+            await this.props.mergeEndstock(token, data)
+            this.getDataEndstock()
+            this.openModalGenerate()
+            this.setState({confirm: 'merge'})
+            this.openConfirm()
+        } catch (err) {
+            // mergeEndstock() akan reject kalau backend kirim event SSE
+            // bertipe 'error' (lihat parseMergeSSE di redux/actions/endstock.js)
+            this.getDataEndstock()
+            this.openModalGenerate()
+            this.setState({
+                confirm: 'failMergeProcess',
+                errMsg: (err && err.message) || 'Merge report endstock gagal'
+            })
+            this.openConfirm()
+        }
+        }
 
     downloadFile = async (val) => {
         try {
@@ -484,7 +514,9 @@ class ReportEndStock extends Component {
           const url = `${REACT_APP_BACKEND_URL}/${val.status === 1 ? 'masters' : 'exports'}/${path}`;
           const res = await axios.get(url, {
             responseType: "blob",
-            // headers: { Authorization: 'Bearer ' + token }
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
           });
     
           // dapat filename jika server set header
@@ -670,6 +702,11 @@ class ReportEndStock extends Component {
         return 'Kurang Upload';
     }
 
+    getEligiblePlantCount = () => {
+        const { stateInv } = this.state
+        return stateInv.filter(item => this.getStatus(item.plant) !== 'Belum Upload').length
+    }
+
     render() {
         const {detailData, detail, alert, upload, errMsg, listInventory, stateInv, detailInv, typeModal, listReport} = this.state
         const {isGet, alertM, alertMsg, alertUpload, page} = this.props.inventory
@@ -791,8 +828,8 @@ class ReportEndStock extends Component {
                                                 <input  
                                                 className='mr-2'
                                                 type='checkbox'
-                                                checked={listInventory.length === 0 ? false : listInventory.length === stateInv.length ? true : false}
-                                                onChange={() => listInventory.length === stateInv.length ? this.chekRej('all') : this.chekApp('all')}
+                                                checked={listInventory.length === 0 ? false : listInventory.length === this.getEligiblePlantCount() ? true : false}
+                                                onChange={() => listInventory.length === this.getEligiblePlantCount() ? this.chekRej('all') : this.chekApp('all')}
                                                 />
                                             </th>
                                             <th>No</th>
@@ -1337,6 +1374,14 @@ class ReportEndStock extends Component {
                                 <div className="cekUpdate">
                                     <AiFillCheckCircle size={80} className="green" />
                                     <div className="sucUpdate green">Berhasil Merge Report Endstock</div>
+                                </div>
+                            </div>
+                        ) : this.state.confirm === 'failMergeProcess' ? (
+                            <div>
+                                <div className="cekUpdate">
+                                    <AiOutlineClose size={80} className="red" />
+                                    <div className="sucUpdate red">Gagal Merge Report Endstock</div>
+                                    <div className="sucUpdate red">{this.state.errMsg}</div>
                                 </div>
                             </div>
                         ) : this.state.confirm === 'failReport' ? (

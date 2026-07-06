@@ -20,6 +20,8 @@ const inventoryState = {
     isGenerate: null,
     isMerge: null,
     isUpdateEndstock: null,
+    mergeResult: null,
+    mergeErrorTrace: null,
 };
 
 export default (state=inventoryState, action) => {
@@ -186,20 +188,40 @@ export default (state=inventoryState, action) => {
                     alertMsg: 'Waiting....'
                 };
             }
+            // FULFILLED sekarang HANYA tercapai kalau parseMergeSSE() di action
+            // (endstock.js) sudah memastikan event final dari backend bertipe
+            // 'complete' dengan success: true. Kalau backend kirim event
+            // 'error', action akan throw dan yang jalan adalah REJECTED di bawah.
             case 'MERGE_ENDSTOCK_FULFILLED': {
                 return {
                     ...state,
                     isLoading: false,
                     isMerge: true,
                     isError: false,
-                    alertMsg: 'upload master Succesfully'
+                    mergeResult: action.payload.data,
+                    mergeErrorTrace: null,
+                    alertMsg: 'Merge report endstock berhasil'
                 };
             }
             case 'MERGE_ENDSTOCK_REJECTED': {
+                const err = action.payload
+                // err.isSSEError -> error yang kita buat sendiri di action.js
+                // dari event 'error' SSE backend.
+                // Selain itu -> error axios biasa (network error, dsb).
+                const message = (err && err.isSSEError)
+                    ? err.message
+                    : (err && err.response && err.response.data && err.response.data.message)
+                        || (err && err.message)
+                        || 'Merge report endstock gagal'
+
                 return {
                     ...state,
                     isLoading: false,
                     isMerge: false,
+                    isError: true,
+                    mergeResult: null,
+                    mergeErrorTrace: (err && err.trace) || null,
+                    alertMsg: message
                 };
             }
             case 'RESET_ENDSTOCK': {
@@ -211,6 +233,8 @@ export default (state=inventoryState, action) => {
                     isGenerate: null,
                     isMerge: null,
                     isUpdateEndstock: null,
+                    mergeResult: null,
+                    mergeErrorTrace: null,
                 }
             }
             default: {
